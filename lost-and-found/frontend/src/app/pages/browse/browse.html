@@ -1,0 +1,256 @@
+<div class="browse-page">
+
+  <app-navbar></app-navbar>
+
+  <!-- HEADER -->
+  <div class="browse-header">
+    <h1><i class="fas fa-search"></i> Browse Items</h1>
+    <p>Search through lost and found items reported at ACSCI</p>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters-container">
+    <div class="filters">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search items..."
+        class="search-input" />
+
+      <select [(ngModel)]="selectedType" (ngModelChange)="onFilterChange()">
+        <option value="">All Types</option>
+        <option value="lost">Lost</option>
+        <option value="found">Found</option>
+      </select>
+
+      <select [(ngModel)]="selectedCategory" (ngModelChange)="onFilterChange()">
+        <option value="">All Categories</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+      </select>
+
+      <select [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()">
+        <option value="">All Status</option>
+        <option value="active">Active</option>
+        <option value="claimed">Claimed</option>
+        <option value="resolved">Resolved</option>
+      </select>
+    </div>
+    <p class="results-count">Showing {{ filteredItems.length }} item(s)</p>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" *ngIf="loading">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>Loading items...</p>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-msg" *ngIf="error">
+    <i class="fas fa-exclamation-circle"></i> {{ error }}
+  </div>
+
+  <!-- EMPTY -->
+  <div class="empty-state" *ngIf="!loading && filteredItems.length === 0">
+    <i class="fas fa-inbox"></i>
+    <p>No items found. Try adjusting your filters.</p>
+  </div>
+
+  <!-- ITEMS GRID -->
+  <div class="items-grid" *ngIf="!loading && filteredItems.length > 0">
+    <div class="item-card" *ngFor="let item of filteredItems" (click)="openDetail(item)">
+
+      <div class="item-image">
+        <img *ngIf="item.imageUrl" [src]="item.imageUrl" [alt]="item.title" />
+        <div *ngIf="!item.imageUrl" class="no-image">
+          <i class="fas fa-camera"></i>
+        </div>
+        <span class="type-badge" [class.lost]="item.type === 'lost'" [class.found]="item.type === 'found'">
+          <i [class]="item.type === 'lost' ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle'"></i>
+          {{ item.type === 'lost' ? 'Lost' : 'Found' }}
+        </span>
+      </div>
+
+      <div class="item-content">
+        <div class="item-meta">
+          <span class="item-category">{{ item.category }}</span>
+          <span class="item-date">{{ item.createdAt | date:'MMM d, y' }}</span>
+        </div>
+
+        <h3 class="item-title">{{ item.title }}</h3>
+        <p class="item-desc">{{ item.description }}</p>
+
+        <div class="item-location">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>{{ item.location }}</span>
+        </div>
+
+        <div class="item-tags" *ngIf="item.tags?.length > 0">
+          <span class="tag" *ngFor="let tag of item.tags">{{ tag }}</span>
+        </div>
+
+        <div class="item-footer">
+          <div class="item-reporter">
+            <span class="reporter-avatar">{{ item.reportedBy?.name?.charAt(0) || '?' }}</span>
+            <span>{{ item.reportedBy?.name || 'Anonymous' }}</span>
+          </div>
+          <div class="item-actions">
+  <button (click)="$event.stopPropagation(); openContact(item)" class="btn-contact">
+    <i class="fas fa-comments"></i> Contact
+  </button>
+  <button
+    *ngIf="isLoggedIn() && item.status === 'active'"
+    (click)="$event.stopPropagation(); markAsClaimed(item._id)"
+    class="btn-claim">
+    <i class="fas fa-handshake"></i> Claim
+  </button>
+  <button
+    *ngIf="isLoggedIn() && item.status === 'claimed'"
+    (click)="$event.stopPropagation(); markAsUnclaim(item._id)"
+    class="btn-unclaim">
+    <i class="fas fa-undo"></i> Unclaim
+  </button>
+  <span class="status-resolved" *ngIf="item.status === 'resolved'">
+    Resolved
+  </span>
+</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ITEM DETAIL MODAL -->
+  <div class="modal-overlay" *ngIf="showDetailModal" (click)="closeDetail()">
+    <div class="detail-modal" (click)="$event.stopPropagation()">
+
+      <button class="detail-close" (click)="closeDetail()">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <div class="detail-image">
+        <img *ngIf="detailItem?.imageUrl" [src]="detailItem.imageUrl" [alt]="detailItem.title" />
+        <div *ngIf="!detailItem?.imageUrl" class="detail-no-image">
+          <i class="fas fa-camera"></i>
+          <p>No photo available</p>
+        </div>
+        <span class="type-badge" [class.lost]="detailItem?.type === 'lost'" [class.found]="detailItem?.type === 'found'">
+          <i [class]="detailItem?.type === 'lost' ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle'"></i>
+          {{ detailItem?.type === 'lost' ? 'Lost' : 'Found' }}
+        </span>
+      </div>
+
+      <div class="detail-content">
+
+        <div class="detail-top">
+          <div>
+            <span class="detail-category">{{ detailItem?.category }}</span>
+            <h2 class="detail-title">{{ detailItem?.title }}</h2>
+          </div>
+          <span class="detail-status"
+            [class.active]="detailItem?.status === 'active'"
+            [class.claimed]="detailItem?.status === 'claimed'"
+            [class.resolved]="detailItem?.status === 'resolved'">
+            {{ detailItem?.status | titlecase }}
+          </span>
+        </div>
+
+        <p class="detail-desc">{{ detailItem?.description }}</p>
+
+        <div class="detail-info-grid">
+          <div class="detail-info-item">
+            <span class="info-label"><i class="fas fa-map-marker-alt"></i> Location</span>
+            <span class="info-value">{{ detailItem?.location }}</span>
+          </div>
+          <div class="detail-info-item">
+            <span class="info-label"><i class="fas fa-calendar"></i> Date</span>
+            <span class="info-value">{{ detailItem?.date | date:'MMMM d, y' }}</span>
+          </div>
+          <div class="detail-info-item">
+            <span class="info-label"><i class="fas fa-user"></i> Reported By</span>
+            <span class="info-value">{{ detailItem?.reportedBy?.name || 'Anonymous' }}</span>
+          </div>
+          <div class="detail-info-item">
+            <span class="info-label"><i class="fas fa-phone"></i> Contact</span>
+            <span class="info-value">{{ detailItem?.contact }}</span>
+          </div>
+        </div>
+
+        <div class="detail-tags" *ngIf="detailItem?.tags?.length > 0">
+          <span class="info-label"><i class="fas fa-tags"></i> Tags</span>
+          <div class="tags-list">
+            <span class="tag" *ngFor="let tag of detailItem.tags">{{ tag }}</span>
+          </div>
+        </div>
+
+        <div class="detail-footer">
+          <div class="detail-reporter">
+            <span class="reporter-avatar">{{ detailItem?.reportedBy?.name?.charAt(0) || '?' }}</span>
+            <div>
+              <p class="reporter-name">{{ detailItem?.reportedBy?.name || 'Anonymous' }}</p>
+              <p class="reporter-date">Posted {{ detailItem?.createdAt | date:'MMM d, y' }}</p>
+            </div>
+          </div>
+          <div class="detail-actions">
+  <button
+    *ngIf="isLoggedIn() && detailItem?.status === 'active'"
+    (click)="markAsClaimed(detailItem._id); closeDetail()"
+    class="btn-claim">
+    <i class="fas fa-handshake"></i> Mark Claimed
+  </button>
+  <button
+    *ngIf="isLoggedIn() && detailItem?.status === 'claimed'"
+    (click)="markAsUnclaim(detailItem._id); closeDetail()"
+    class="btn-unclaim">
+    <i class="fas fa-undo"></i> Unclaim
+  </button>
+  <button (click)="openContactFromDetail(detailItem)" class="btn-contact">
+    <i class="fas fa-comments"></i> Contact
+  </button>
+</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT MODAL -->
+  <div class="modal-overlay" *ngIf="showContactModal" (click)="closeContact()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3><i class="fas fa-comments"></i> Send Message</h3>
+        <button (click)="closeContact()" class="modal-close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Send a message to the reporter of <strong>{{ selectedItem?.title }}</strong></p>
+        <div class="form-group">
+          <label><i class="fas fa-pen"></i> Your Message *</label>
+          <textarea
+            [(ngModel)]="contactMessage"
+            name="contactMessage"
+            rows="5"
+            placeholder="Describe why you think this is your item, or ask for more details...">
+          </textarea>
+        </div>
+        <div class="success-msg" *ngIf="contactSuccess">
+          <i class="fas fa-check-circle"></i> Message sent! Redirecting to messages...
+        </div>
+        <div class="error-msg" *ngIf="contactError">
+          <i class="fas fa-exclamation-circle"></i> {{ contactError }}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button (click)="closeContact()" class="btn-cancel">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+        <button (click)="sendContact()" class="btn-send" [disabled]="contactLoading">
+          <i class="fas fa-paper-plane"></i>
+          {{ contactLoading ? 'Sending...' : 'Send Message' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

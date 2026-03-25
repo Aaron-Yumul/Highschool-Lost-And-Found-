@@ -1,0 +1,38 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <a routerLink="/" class="nav-brand">
+      <img src="logo.jpg" alt="ACSCI Logo" class="brand-logo" />
+      <div>
+        <span class="brand-name">ACSCI Lost & Found</span>
+        <span class="brand-sub">Angeles City Science High School</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a routerLink="/browse">
+        <i class="fas fa-search"></i> Browse Items
+      </a>
+      <a routerLink="/messages" class="btn-outline messages-link" *ngIf="isLoggedIn()">
+        <i class="fas fa-comments"></i> Messages
+        <span class="unread-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      </a>
+      <a routerLink="/report-lost" class="btn-outline">
+        <i class="fas fa-exclamation-triangle"></i> Report Lost
+      </a>
+      <a routerLink="/report-found" class="btn-outline">
+        <i class="fas fa-box"></i> Report Found
+      </a>
+      <a routerLink="/admin" class="btn-outline" *ngIf="isAdmin()">
+        <i class="fas fa-cog"></i> Admin
+      </a>
+      <a routerLink="/login" class="btn-primary" *ngIf="!isLoggedIn()">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </a>
+      <a routerLink="/register" class="btn-outline" *ngIf="!isLoggedIn()">
+        <i class="fas fa-user-plus"></i> Register
+      </a>
+      <button (click)="logout()" class="btn-logout" *ngIf="isLoggedIn()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </div>
+</nav>

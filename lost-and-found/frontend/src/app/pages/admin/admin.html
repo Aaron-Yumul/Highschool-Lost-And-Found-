@@ -1,0 +1,226 @@
+<div class="admin-page">
+  <app-navbar></app-navbar>
+
+  <div class="admin-container">
+
+    <!-- PAGE TABS -->
+    <div class="page-tabs">
+      <button [class.active]="activePage === 'items'" (click)="activePage = 'items'">
+        <i class="fas fa-box"></i> Items Management
+      </button>
+      <button [class.active]="activePage === 'users'" (click)="activePage = 'users'">
+        <i class="fas fa-users"></i> Users Management
+      </button>
+    </div>
+
+    <!-- ===== ITEMS PAGE ===== -->
+    <div *ngIf="activePage === 'items'">
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <i class="fas fa-clipboard-list stat-icon"></i>
+          <div><h3>{{ stats.total }}</h3><p>Total Items</p></div>
+        </div>
+        <div class="stat-card lost">
+          <i class="fas fa-exclamation-triangle stat-icon"></i>
+          <div><h3>{{ stats.lost }}</h3><p>Lost Items</p></div>
+        </div>
+        <div class="stat-card found">
+          <i class="fas fa-check-circle stat-icon"></i>
+          <div><h3>{{ stats.found }}</h3><p>Found Items</p></div>
+        </div>
+        <div class="stat-card claimed">
+          <i class="fas fa-handshake stat-icon"></i>
+          <div><h3>{{ stats.claimed }}</h3><p>Claimed</p></div>
+        </div>
+        <div class="stat-card resolved">
+          <i class="fas fa-star stat-icon"></i>
+          <div><h3>{{ stats.resolved }}</h3><p>Resolved</p></div>
+        </div>
+      </div>
+
+      <!-- TABS & SEARCH -->
+      <div class="table-header">
+        <div class="tabs">
+          <button [class.active]="activeTab === 'all'" (click)="setTab('all')">
+            <i class="fas fa-list"></i> All
+          </button>
+          <button [class.active]="activeTab === 'lost'" (click)="setTab('lost')">
+            <i class="fas fa-exclamation-triangle"></i> Lost
+          </button>
+          <button [class.active]="activeTab === 'found'" (click)="setTab('found')">
+            <i class="fas fa-check-circle"></i> Found
+          </button>
+          <button [class.active]="activeTab === 'claimed'" (click)="setTab('claimed')">
+            <i class="fas fa-handshake"></i> Claimed
+          </button>
+          <button [class.active]="activeTab === 'resolved'" (click)="setTab('resolved')">
+            <i class="fas fa-star"></i> Resolved
+          </button>
+        </div>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="applyFilters()"
+          placeholder="Search items or reporter..."
+          class="search-input" />
+      </div>
+
+      <div class="loading" *ngIf="loading">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Loading...</p>
+      </div>
+      <div class="error-msg" *ngIf="error">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+      </div>
+
+      <div class="table-wrapper" *ngIf="!loading">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Type</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Reporter</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of filteredItems">
+              <td>
+                <div class="item-cell">
+                  <img *ngIf="item.imageUrl" [src]="item.imageUrl" class="item-thumb" />
+                  <span *ngIf="!item.imageUrl" class="item-thumb-placeholder">
+                    <i class="fas fa-camera"></i>
+                  </span>
+                  <span class="item-title">{{ item.title }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="type-badge" [class.lost]="item.type==='lost'" [class.found]="item.type==='found'">
+                  <i [class]="item.type === 'lost' ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle'"></i>
+                  {{ item.type | titlecase }}
+                </span>
+              </td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.location }}</td>
+              <td>{{ item.reportedBy?.name || 'N/A' }}</td>
+              <td>{{ item.createdAt | date:'MMM d, y' }}</td>
+              <td>
+                <select
+                  [value]="item.status"
+                  (change)="updateStatus(item._id, $any($event.target).value)"
+                  class="status-select">
+                  <option value="active">Active</option>
+                  <option value="claimed">Claimed</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </td>
+              <td>
+                <button (click)="deleteItem(item._id)" class="btn-delete">
+                  <i class="fas fa-trash"></i> Delete
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredItems.length === 0">
+              <td colspan="8" class="empty-row">
+                <i class="fas fa-inbox"></i> No items found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- ===== USERS PAGE ===== -->
+    <div *ngIf="activePage === 'users'">
+
+      <!-- USER STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <i class="fas fa-users stat-icon"></i>
+          <div><h3>{{ userStats.total }}</h3><p>Total Users</p></div>
+        </div>
+        <div class="stat-card found">
+          <i class="fas fa-user-shield stat-icon"></i>
+          <div><h3>{{ userStats.admins }}</h3><p>Admins</p></div>
+        </div>
+        <div class="stat-card claimed">
+          <i class="fas fa-user stat-icon"></i>
+          <div><h3>{{ userStats.regular }}</h3><p>Regular Users</p></div>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="table-header">
+        <h2 class="section-title"><i class="fas fa-users"></i> All Users</h2>
+        <input
+          type="text"
+          [(ngModel)]="userSearchQuery"
+          (ngModelChange)="applyUserFilters()"
+          placeholder="Search by name or email..."
+          class="search-input" />
+      </div>
+
+      <!-- USERS TABLE -->
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Joined</th>
+              <th>Change Role</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of filteredUsers">
+              <td>
+                <div class="user-cell">
+                  <span class="user-avatar">{{ user.name.charAt(0) }}</span>
+                  <span class="user-name">{{ user.name }}</span>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="role-badge" [class.admin]="user.role === 'admin'" [class.user]="user.role === 'user'">
+                  <i [class]="user.role === 'admin' ? 'fas fa-user-shield' : 'fas fa-user'"></i>
+                  {{ user.role | titlecase }}
+                </span>
+              </td>
+              <td>{{ user.createdAt | date:'MMM d, y' }}</td>
+              <td>
+                <select
+                  [value]="user.role"
+                  (change)="updateUserRole(user._id, $any($event.target).value)"
+                  class="status-select">
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </td>
+              <td>
+                <button (click)="deleteUser(user._id)" class="btn-delete">
+                  <i class="fas fa-trash"></i> Delete
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredUsers.length === 0">
+              <td colspan="6" class="empty-row">
+                <i class="fas fa-inbox"></i> No users found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+</div>

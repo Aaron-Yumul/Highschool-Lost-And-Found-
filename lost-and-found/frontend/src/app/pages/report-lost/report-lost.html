@@ -1,0 +1,108 @@
+<div class="report-page">
+  <app-navbar></app-navbar>
+
+  <div class="report-container">
+    <div class="report-header">
+      <span class="report-icon"><i class="fas fa-exclamation-triangle"></i></span>
+      <h1>Report a Lost Item</h1>
+      <p>Describe what you lost so others can help identify it.</p>
+    </div>
+
+    <div class="success-msg" *ngIf="success">
+      <i class="fas fa-check-circle"></i> Report submitted successfully! Redirecting to browse...
+    </div>
+
+    <form (ngSubmit)="onSubmit()" *ngIf="!success">
+
+      <div class="form-group full">
+        <label><i class="fas fa-camera"></i> Photo of Item (optional)</label>
+        <div class="image-upload" (click)="fileInput.click()">
+          <img *ngIf="previewUrl" [src]="previewUrl" class="preview-img" />
+          <div *ngIf="!previewUrl" class="upload-placeholder">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>Click to upload a photo</p>
+          </div>
+        </div>
+        <input #fileInput type="file" accept="image/*" (change)="onFileChange($event)" hidden />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fas fa-tag"></i> Item Title *</label>
+          <input type="text" [(ngModel)]="formData.title" name="title"
+            placeholder="e.g. Black Leather Wallet" required />
+        </div>
+
+        <div class="form-group">
+          <label><i class="fas fa-th-large"></i> Category *</label>
+          <select [(ngModel)]="formData.category" name="category" required>
+            <option value="">Select a category</option>
+            <option value="Bags">Bags</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Books & Supplies">Books & Supplies</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Jewelry">Jewelry</option>
+            <option value="IDs & Cards">IDs & Cards</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label><i class="fas fa-align-left"></i> Description *</label>
+        <textarea [(ngModel)]="formData.description" name="description" rows="4"
+          placeholder="Describe the item in detail — color, brand, markings, contents, etc."
+          required></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fas fa-map-marker-alt"></i> Last Seen Location *</label>
+          <select [(ngModel)]="formData.location" name="location" required>
+            <option value="">Select a location</option>
+            <option value="Classroom">Classroom</option>
+            <option value="Library">Library</option>
+            <option value="Canteen">Canteen</option>
+            <option value="Gymnasium">Gymnasium</option>
+            <option value="Comfort Room">Comfort Room</option>
+            <option value="Hallway">Hallway</option>
+            <option value="Laboratory">Laboratory</option>
+            <option value="School Entrance">School Entrance</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fas fa-calendar"></i> Date Lost *</label>
+          <input type="date" [(ngModel)]="formData.date" name="date" required />
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label><i class="fas fa-phone"></i> Contact (Phone or Email) *</label>
+        <input type="text" [(ngModel)]="formData.contact" name="contact"
+          placeholder="09XX-XXX-XXXX or your@email.com" required />
+      </div>
+
+      <div class="form-group full">
+        <label><i class="fas fa-tags"></i> Tags (optional)</label>
+        <input type="text" [(ngModel)]="formData.tags" name="tags"
+          placeholder="e.g. black, leather, wallet (comma-separated)" />
+        <small>Separate tags with commas to help others search for your item.</small>
+      </div>
+
+      <div class="error-msg" *ngIf="error">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+      </div>
+
+      <button type="submit" class="btn-submit" [disabled]="loading">
+        <i class="fas fa-paper-plane"></i>
+        {{ loading ? 'Submitting...' : 'Submit Lost Report' }}
+      </button>
+
+      <p class="form-note">By submitting, you agree that your contact info will be visible to others.</p>
+
+    </form>
+  </div>
+</div>

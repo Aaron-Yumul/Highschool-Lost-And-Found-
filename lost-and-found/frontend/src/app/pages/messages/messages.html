@@ -1,0 +1,90 @@
+<div class="messages-page">
+  <app-navbar></app-navbar>
+
+  <div class="messages-container">
+    <h1 class="page-title">
+      <i class="fas fa-comments"></i> Messages
+    </h1>
+
+    <div class="messages-layout">
+
+      <!-- CONVERSATIONS LIST -->
+      <div class="conversations-panel">
+        <h3><i class="fas fa-inbox"></i> Conversations</h3>
+        <div class="loading" *ngIf="loading">
+          <i class="fas fa-spinner fa-spin"></i>
+          <p>Loading...</p>
+        </div>
+        <div class="empty" *ngIf="!loading && conversations.length === 0">
+          <i class="fas fa-inbox"></i>
+          <p>No conversations yet</p>
+          <small>Contact someone about an item to start a conversation</small>
+        </div>
+        <div
+          class="conversation-item"
+          *ngFor="let conv of conversations"
+          [class.active]="selectedConversation?.otherUser._id === conv.otherUser._id &&
+                          selectedConversation?.itemId._id === conv.itemId._id"
+          (click)="selectConversation(conv)">
+          <div class="conv-avatar">{{ conv.otherUser.name.charAt(0) }}</div>
+          <div class="conv-info">
+            <p class="conv-name">{{ conv.otherUser.name }}</p>
+            <p class="conv-item">Re: {{ conv.itemId.title }}</p>
+            <p class="conv-last">{{ conv.lastMessage }}</p>
+          </div>
+          <div class="conv-meta">
+            <span class="unread-badge" *ngIf="conv.unread > 0">{{ conv.unread }}</span>
+            <span class="conv-date">{{ conv.lastDate | date:'MMM d' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT PANEL -->
+      <div class="chat-panel">
+        <div class="no-chat" *ngIf="!selectedConversation">
+          <i class="fas fa-comments"></i>
+          <p>Select a conversation to start chatting</p>
+        </div>
+
+        <div class="chat-content" *ngIf="selectedConversation">
+          <div class="chat-header">
+            <div class="chat-avatar">{{ selectedConversation.otherUser.name.charAt(0) }}</div>
+            <div>
+              <p class="chat-name">{{ selectedConversation.otherUser.name }}</p>
+              <p class="chat-item">
+                <i class="fas fa-tag"></i> {{ selectedConversation.itemId.title }}
+              </p>
+            </div>
+          </div>
+
+          <div class="chat-messages">
+            <div class="empty-chat" *ngIf="messages.length === 0">
+              <i class="fas fa-comment-dots"></i>
+              <p>No messages yet. Say hello!</p>
+            </div>
+            <div
+              class="message"
+              *ngFor="let msg of messages"
+              [class.mine]="isMe(msg.senderId._id)"
+              [class.theirs]="!isMe(msg.senderId._id)">
+              <div class="message-bubble">{{ msg.message }}</div>
+              <span class="message-time">{{ msg.createdAt | date:'MMM d, h:mm a' }}</span>
+            </div>
+          </div>
+
+          <div class="chat-input">
+            <input
+              type="text"
+              [(ngModel)]="newMessage"
+              placeholder="Type a message..."
+              (keyup.enter)="sendMessage()" />
+            <button (click)="sendMessage()" [disabled]="sending || !newMessage.trim()">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

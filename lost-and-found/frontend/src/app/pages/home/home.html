@@ -1,0 +1,100 @@
+<app-navbar></app-navbar>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-badge">ACSCI Official Lost & Found</span>
+    <h1>Lost Something at <span class="highlight">ACSCI?</span></h1>
+    <p>Our platform helps students and staff report and recover lost items quickly. Browse found items or report what you've lost or found today.</p>
+   <div class="hero-buttons">
+  <a routerLink="/browse" class="btn-primary-lg">
+    <i class="fas fa-search"></i> Browse Found Items
+  </a>
+  <a routerLink="/report-lost" class="btn-secondary-lg">
+    <i class="fas fa-exclamation-triangle"></i> Report Lost Item
+  </a>
+</div>
+  </div>
+
+  <div class="hero-image" *ngIf="heroItems.length > 0">
+  <div class="hero-card" *ngFor="let item of heroItems; let i = index" [class.offset]="i === 1">
+    <div class="hero-card-img">
+  <img *ngIf="item.imageUrl" [src]="item.imageUrl" [alt]="item.title" />
+  <div *ngIf="!item.imageUrl" class="hero-card-icon">
+    <i [class]="getCategoryIcon(item.category)"></i>
+  </div>
+</div>
+    <p class="hero-card-title">{{ item.title }}</p>
+    <p class="hero-card-sub">{{ item.type === 'lost' ? 'Lost at' : 'Found at' }} {{ item.location }}</p>
+    <span class="hero-badge">
+  <i></i> ACSCI Official Lost & Found
+</span>
+  </div>
+</div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stats-container">
+    <div class="stat-item" *ngFor="let stat of stats">
+      <h2>{{ stat.number }}</h2>
+      <p>{{ stat.label }}</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works">
+  <h2>How It Works</h2>
+  <p class="section-sub">Simple steps to recover or return lost items</p>
+  <div class="steps">
+  <div class="step">
+    <div class="step-num"><i class="fas fa-file-alt"></i></div>
+    <h3>Report</h3>
+    <p>Submit a report for a lost or found item with a description and photo.</p>
+  </div>
+  <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+  <div class="step">
+    <div class="step-num"><i class="fas fa-search"></i></div>
+    <h3>Browse</h3>
+    <p>Search through reported items to find a match for what you lost.</p>
+  </div>
+  <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+  <div class="step">
+    <div class="step-num"><i class="fas fa-envelope"></i></div>
+    <h3>Contact</h3>
+    <p>Reach out to the finder or reporter directly to arrange retrieval.</p>
+  </div>
+  <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+  <div class="step">
+    <div class="step-num"><i class="fas fa-handshake"></i></div>
+    <h3>Reunite</h3>
+    <p>Claim your item and mark it as resolved. Item returned!</p>
+  </div>
+</div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories">
+  <h2>Browse by Category</h2>
+  <p class="section-sub">Find your item faster by filtering by category</p>
+  <div class="category-grid">
+  <a routerLink="/browse" class="category-card" *ngFor="let cat of categories">
+    <i [class]="cat.icon + ' cat-icon'"></i>
+    <span class="cat-name">{{ cat.name }}</span>
+  </a>
+</div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2>Found Something? Help a Fellow ACSCI Student!</h2>
+  <p>Returning a lost item makes a huge difference. It only takes a minute to report.</p>
+  <a routerLink="/report-found" class="btn-primary-lg">📦 Report a Found Item</a>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>© 2026 ACSCI Lost & Found — Angeles City Science High School</p>
+  <p>Built to help our school community 💙</p>
+</footer>
